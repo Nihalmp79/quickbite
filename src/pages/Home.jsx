@@ -15,6 +15,8 @@ const Home = () => {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("All")
   const [cartOpen, setCartOpen] = useState(false)
+  const [minRating, setMinRating] = useState(0)
+  const [sortBy, setSortBy] = useState("rating")
 
   useEffect(() => {
   if (!token) return
@@ -34,14 +36,22 @@ const Home = () => {
   fetchRestaurants()
 }, [token])
 
-  const filtered = useMemo(() =>
-    restaurants
-      .filter(r => category === "All" || r.category === category)
-      .filter(r =>
-        r.name.toLowerCase().includes(search.toLowerCase()) ||
-        r.description?.toLowerCase().includes(search.toLowerCase())
-      )
-  , [restaurants, category, search])
+  // update filtered with new filters
+const filtered = useMemo(() =>
+  restaurants
+    .filter(r => category === "All" || r.category === category)
+    .filter(r => r.rating >= minRating)
+    .filter(r =>
+      r.name.toLowerCase().includes(search.toLowerCase()) ||
+      r.description?.toLowerCase().includes(search.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (sortBy === "rating") return b.rating - a.rating
+      if (sortBy === "deliveryTime") return a.deliveryTime - b.deliveryTime
+      if (sortBy === "minOrder") return a.minOrder - b.minOrder
+      return 0
+    })
+, [restaurants, category, search, minRating, sortBy])
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -89,6 +99,35 @@ const Home = () => {
               {cat}
             </button>
           ))}
+        </div>
+
+
+        <div className="flex gap-3 mb-6 flex-wrap items-center">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500">Min rating:</span>
+            <select
+              value={minRating}
+              onChange={(e) => setMinRating(parseFloat(e.target.value))}
+              className="border border-gray-300 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            >
+              <option value={0}>All</option>
+              <option value={3}>3+ ⭐</option>
+              <option value={4}>4+ ⭐</option>
+              <option value={4.5}>4.5+ ⭐</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500">Sort by:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            >
+              <option value="rating">Top rated</option>
+              <option value="deliveryTime">Fastest delivery</option>
+              <option value="minOrder">Lowest min order</option>
+            </select>
+          </div>
         </div>
 
         {/* Restaurants grid */}

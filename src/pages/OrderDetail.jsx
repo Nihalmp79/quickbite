@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { useOrders } from "../context/OrderContext"
+import RatingModal from "../components/RatingModel"
 
 const BASE_URL = "http://localhost:5003"
 
@@ -40,6 +41,8 @@ const OrderDetail = () => {
     }
     fetchOrder()
   }, [id])
+
+  const [showRating, setShowRating] = useState(false)
 
   const handleCancel = async () => {
     const result = await cancelOrder(parseInt(id))
@@ -130,6 +133,26 @@ const OrderDetail = () => {
             <p className="text-sm font-medium text-gray-700 mb-1">Delivery address</p>
             <p className="text-gray-500 text-sm">{order.address}</p>
           </div>
+
+          {order.status === "Delivered" && (
+            <button
+              onClick={() => setShowRating(true)}
+              className="mt-4 w-full bg-orange-50 border border-orange-200 text-orange-600 py-2 rounded-lg hover:bg-orange-100 transition duration-200 text-sm font-medium"
+            >
+              ⭐ Rate this restaurant
+            </button>
+          )}
+
+          {showRating && (
+            <RatingModal
+              restaurantId={order.restaurant.id}
+              restaurantName={order.restaurant.name}
+              onClose={() => setShowRating(false)}
+              onRated={() => {
+                setShowRating(false)
+              }}
+            />
+          )}
 
           {/* Cancel button */}
           {order.status === "Pending" && (

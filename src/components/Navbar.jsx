@@ -31,7 +31,10 @@ const Navbar = () => {
                 Admin
               </Link>
             )}
-            <span className="text-sm text-gray-500">{user?.name}</span>
+            <Link to="/profile"
+              className="text-gray-600 hover:text-orange-500 transition duration-200 text-sm">
+              {user?.name}
+            </Link>
             <button
               onClick={handleLogout}
               className="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-lg transition duration-200"
